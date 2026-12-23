@@ -1,6 +1,9 @@
+
 import 'package:flutter/material.dart';
 import 'package:fiziocare/consts/app_colors.dart';
 import 'package:fiziocare/services/assets_manager.dart';
+import 'package:fiziocare/widgets/title_text.dart';
+import 'package:fiziocare/widgets/subtitle_text.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -10,109 +13,139 @@ class SearchScreen extends StatefulWidget {
 }
 
 class _SearchScreenState extends State<SearchScreen> {
-  late TextEditingController searchTextController;
+  final TextEditingController searchController = TextEditingController();
 
   final List<String> tretmani = [
-    "Tretman #1",
-    "Tretman #2",
-    "Tretman #3",
-    "Tretman #4",
-    "Tretman #5",
-    "Tretman #6",
+    "Kineziterapija",
+    "Elektroterapija",
+    "Masaža",
+    "Rehabilitacija",
+    "Medicinska masaža",
+    "Terapijske vježbe",
   ];
 
   @override
-  void initState() {
-    searchTextController = TextEditingController();
-    super.initState();
-  }
-
-  @override
   void dispose() {
-    searchTextController.dispose();
+    searchController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        FocusScope.of(context).unfocus();
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          leading: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Image.asset("${AssetsManager.imagePath}/logo.png"),
-          ),
-          title: const Text("FizioCare"),
+    return Scaffold(
+      appBar: AppBar(
+        title: const TitlesTextWidget(
+          label: "Naši tretmani",
+          fontSize: 23,
         ),
-        body: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            children: [
-              const SizedBox(height: 15.0),
-              TextField(
-                controller: searchTextController,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: GestureDetector(
-                    onTap: () {
-                      FocusScope.of(context).unfocus();
-                      searchTextController.clear();
-                    },
-                    child: const Icon(
-                      Icons.clear,
-                      color: AppColors.lightCardColor,
-                    ),
-                  ),
-                ),
-                onChanged: (value) {},
-                onSubmitted: (value) {},
-              ),
-              const SizedBox(height: 15.0),
-              Expanded(
-                child: GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.85,
-                  ),
-                  itemCount: tretmani.length,
-                  itemBuilder: (context, index) {
-                    final imagePath =
-                        "${AssetsManager.imagePath}/tretman${index + 1}.png";
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SubtitleTextWidget(
+              label: "Pronađite tretman koji vam odgovara.",
+              fontSize: 15,
+            ),
+            const SizedBox(height: 20),
 
-                    return Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.all(10.0),
-                              child: Image.asset(
-                                imagePath,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10.0),
-                            child: Text(
-                              tretmani[index],
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
+            TextField(
+              controller: searchController,
+              onChanged: (value) {
+                setState(() {});
+              },
+              decoration: InputDecoration(
+                hintText: "Pretražite tretmane...",
+                prefixIcon: const Icon(
+                  Icons.search,
+                  color: AppColors.lightPrimary,
                 ),
+                suffixIcon: searchController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          searchController.clear();
+                          setState(() {});
+                        },
+                      )
+                    : null,
               ),
-            ],
-          ),
+            ),
+
+            const SizedBox(height: 22),
+
+            const TitlesTextWidget(
+              label: "Dostupni tretmani",
+              fontSize: 20,
+            ),
+
+            const SizedBox(height: 15),
+
+            Expanded(
+              child: GridView.builder(
+                itemCount: tretmani.length,
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 14,
+                  childAspectRatio: 0.85,
+                ),
+                itemBuilder: (context, index) {
+                  final tretman = tretmani[index];
+
+                  if (!tretman
+                      .toLowerCase()
+                      .contains(searchController.text.toLowerCase())) {
+                    return const SizedBox.shrink();
+                  }
+
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.lightCardColor,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(18),
+                            ),
+                            child: Image.asset(
+                              "${AssetsManager.imagePath}/tretman${index + 1}.png",
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return const Icon(
+                                  Icons.spa_outlined,
+                                  size: 55,
+                                  color: AppColors.lightPrimary,
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Text(
+                            tretman,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.darkTextColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

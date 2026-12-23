@@ -1,8 +1,8 @@
+
 import 'package:flutter/material.dart';
-import 'package:fiziocare/consts/app_colors.dart';
 import 'package:fiziocare/screens/home_screen.dart';
-import 'package:fiziocare/screens/profile_screen.dart';
 import 'package:fiziocare/screens/search_screen.dart';
+import 'package:fiziocare/screens/profile_screen.dart';
 
 class RootScreen extends StatefulWidget {
   const RootScreen({super.key});
@@ -12,67 +12,83 @@ class RootScreen extends StatefulWidget {
 }
 
 class _RootScreenState extends State<RootScreen> {
-  late List<Widget> screens;
   int currentScreen = 0;
+
   late PageController controller;
+
+  final List<Widget> screens = [
+    const HomeScreen(),
+    const SearchScreen(),
+    const Center(child: Text("Termini")),
+    const ProfileScreen(),
+  ];
 
   @override
   void initState() {
-    super.initState();
-    screens = const [
-      HomeScreen(),
-      SearchScreen(),
-      Center(child: Text("Termini")),
-      ProfileScreen(),
-    ];
     controller = PageController(initialPage: currentScreen);
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: PageView(
-        physics: const NeverScrollableScrollPhysics(),
         controller: controller,
+        physics: const NeverScrollableScrollPhysics(),
         children: screens,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentScreen,
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        elevation: 10,
-        height: kBottomNavigationBarHeight,
-        onDestinationSelected: (index) {
-          setState(() {
-            currentScreen = index;
-          });
-          controller.jumpToPage(currentScreen);
-        },
-        destinations: const [
-          NavigationDestination(
-            selectedIcon: Icon(Icons.home),
-            icon: Icon(Icons.home_outlined),
-            label: "Početna",
-          ),
-          NavigationDestination(
-            selectedIcon: Icon(Icons.search),
-            icon: Icon(Icons.search_outlined),
-            label: "Pretraga",
-          ),
-          NavigationDestination(
-            selectedIcon: Icon(Icons.calendar_month),
-            icon: Badge(
-              backgroundColor: AppColors.lightCardColor,
-              label: Text("5"),
-              child: Icon(Icons.calendar_month_outlined),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 15,
+              offset: const Offset(0, -3),
             ),
-            label: "Termini",
-          ),
-          NavigationDestination(
-            selectedIcon: Icon(Icons.person),
-            icon: Icon(Icons.person_outlined),
-            label: "Profil",
-          ),
-        ],
+          ],
+        ),
+        child: NavigationBar(
+          height: 70,
+          backgroundColor: Colors.white,
+          elevation: 0,
+          indicatorColor: const Color(0xFFE6F0EC),
+          selectedIndex: currentScreen,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          onDestinationSelected: (index) {
+            setState(() {
+              currentScreen = index;
+            });
+            controller.jumpToPage(currentScreen);
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home_rounded),
+              label: "Početna",
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.search_rounded),
+              label: "Pretraga",
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.calendar_month_outlined),
+              selectedIcon: Icon(Icons.calendar_month_rounded),
+              label: "Termini",
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person_rounded),
+              label: "Profil",
+            ),
+          ],
+        ),
       ),
     );
   }

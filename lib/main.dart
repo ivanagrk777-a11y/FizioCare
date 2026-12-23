@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:fiziocare/screens/root_screen.dart';
+import 'package:fiziocare/consts/theme_data.dart';
 
 void main() {
   runApp(const MyApp());
@@ -12,10 +14,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'FizioCare',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
+      debugShowCheckedModeBanner: false,
+      theme: Styles.themeData(context: context),
       home: const RootScreen(),
     );
   }

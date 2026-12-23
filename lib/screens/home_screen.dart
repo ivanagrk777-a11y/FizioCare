@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:fiziocare/consts/app_colors.dart';
 import 'package:fiziocare/widgets/subtitle_text.dart';
 import 'package:fiziocare/widgets/title_text.dart';
 
@@ -7,17 +9,107 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-        body: Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          TitlesTextWidget(label: "FizioCare"),
-          SizedBox(height: 10),
-          SubtitleTextWidget(label: "Vaš centar za fizioterapiju i oporavak"),
-        ],
+    return Scaffold(
+      appBar: AppBar(
+        title: const TitlesTextWidget(
+          label: "FizioCare",
+          fontSize: 23,
+        ),
+        centerTitle: false,
       ),
-    ));
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 15),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: AppColors.lightPrimary,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Dobro došli u FizioCare!",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    "Vaš put do zdravijeg i aktivnijeg života počinje ovdje.",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 30),
+
+            const TitlesTextWidget(
+              label: "Dobro zdravlje počinje brigom o sebi",
+              fontSize: 21,
+            ),
+
+            const SizedBox(height: 10),
+
+            const SubtitleTextWidget(
+              label:
+                  "Pronađite tretmane i stručnu podršku za oporavak, pokretljivost i bolje osjećanje.",
+              fontSize: 15,
+              color: Colors.grey,
+            ),
+
+            const SizedBox(height: 25),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.lightCardColor,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: const Row(
+                children: [
+                  Icon(
+                    Icons.health_and_safety_outlined,
+                    color: AppColors.lightPrimary,
+                    size: 38,
+                  ),
+                  SizedBox(width: 15),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TitlesTextWidget(
+                          label: "Briga o vašem zdravlju",
+                          fontSize: 17,
+                        ),
+                        SizedBox(height: 5),
+                        SubtitleTextWidget(
+                          label: "Individualan pristup svakom korisniku.",
+                          fontSize: 13,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
