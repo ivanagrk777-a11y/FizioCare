@@ -5,6 +5,10 @@ import 'package:fiziocare/services/assets_manager.dart';
 import 'package:fiziocare/widgets/subtitle_text.dart';
 import 'package:fiziocare/widgets/title_text.dart';
 
+import 'package:fiziocare/screens/inner_screen/orders/orders_screen.dart';
+import 'package:fiziocare/screens/inner_screen/wishlist.dart';
+import 'package:fiziocare/screens/inner_screen/view_recently.dart';
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -93,21 +97,52 @@ class ProfileScreen extends StatelessWidget {
                   CustomListTile(
                     icon: Icons.calendar_month_outlined,
                     text: "Moji termini",
-                    function: () {},
+                    function: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const OrdersScreen(),
+                        ),
+                      );
+                    },
                   ),
                   const Divider(height: 1, indent: 55),
+
                   CustomListTile(
                     icon: Icons.favorite_border,
-                    text: "Omiljene vježbe",
-                    function: () {},
+                    text: "Omiljeni tretmani",
+                    function: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const WishlistScreen(),
+                        ),
+                      );
+                    },
                   ),
                   const Divider(height: 1, indent: 55),
+
                   CustomListTile(
                     icon: Icons.history,
+                    text: "Nedavno pregledano",
+                    function: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ViewRecentlyScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1, indent: 55),
+
+                  CustomListTile(
+                    icon: Icons.medical_services_outlined,
                     text: "Istorija terapija",
                     function: () {},
                   ),
                   const Divider(height: 1, indent: 55),
+
                   CustomListTile(
                     icon: Icons.location_on_outlined,
                     text: "Adresa ordinacije",

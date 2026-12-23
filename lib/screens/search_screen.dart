@@ -4,6 +4,7 @@ import 'package:fiziocare/consts/app_colors.dart';
 import 'package:fiziocare/services/assets_manager.dart';
 import 'package:fiziocare/widgets/title_text.dart';
 import 'package:fiziocare/widgets/subtitle_text.dart';
+import 'package:fiziocare/screens/inner_screen/product_details.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -32,6 +33,12 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final filtriraniTretmani = tretmani
+        .where((tretman) => tretman
+            .toLowerCase()
+            .contains(searchController.text.toLowerCase()))
+        .toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const TitlesTextWidget(
@@ -48,6 +55,7 @@ class _SearchScreenState extends State<SearchScreen> {
               label: "Pronađite tretman koji vam odgovara.",
               fontSize: 15,
             ),
+
             const SizedBox(height: 20),
 
             TextField(
@@ -83,67 +91,84 @@ class _SearchScreenState extends State<SearchScreen> {
             const SizedBox(height: 15),
 
             Expanded(
-              child: GridView.builder(
-                itemCount: tretmani.length,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 0.85,
-                ),
-                itemBuilder: (context, index) {
-                  final tretman = tretmani[index];
+              child: filtriraniTretmani.isEmpty
+                  ? const Center(
+                      child: Text("Nema pronađenih tretmana."),
+                    )
+                  : GridView.builder(
+                      itemCount: filtriraniTretmani.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 14,
+                        mainAxisSpacing: 14,
+                        childAspectRatio: 0.85,
+                      ),
+                      itemBuilder: (context, index) {
+                        final tretman = filtriraniTretmani[index];
+                        final originalniIndex = tretmani.indexOf(tretman);
 
-                  if (!tretman
-                      .toLowerCase()
-                      .contains(searchController.text.toLowerCase())) {
-                    return const SizedBox.shrink();
-                  }
-
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.lightCardColor,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(18),
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ProductDetails(
+                                  title: tretman,
+                                  image:
+                                      "${AssetsManager.imagePath}/tretman${originalniIndex + 1}.png",
+                                ),
+                              ),
+                            );
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.lightCardColor,
+                              borderRadius: BorderRadius.circular(18),
                             ),
-                            child: Image.asset(
-                              "${AssetsManager.imagePath}/tretman${index + 1}.png",
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return const Icon(
-                                  Icons.spa_outlined,
-                                  size: 55,
-                                  color: AppColors.lightPrimary,
-                                );
-                              },
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: ClipRRect(
+                                    borderRadius:
+                                        const BorderRadius.vertical(
+                                      top: Radius.circular(18),
+                                    ),
+                                    child: Image.asset(
+                                      "${AssetsManager.imagePath}/tretman${originalniIndex + 1}.png",
+                                      fit: BoxFit.cover,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                        return const Icon(
+                                          Icons.spa_outlined,
+                                          size: 55,
+                                          color: AppColors.lightPrimary,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.all(12),
+                                  child: Text(
+                                    tretman,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.darkTextColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(
-                            tretman,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.darkTextColor,
-                            ),
-                          ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
           ],
         ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:fiziocare/screens/home_screen.dart';
 import 'package:fiziocare/screens/search_screen.dart';
 import 'package:fiziocare/screens/profile_screen.dart';
+import 'package:fiziocare/screens/inner_screen/orders/orders_screen.dart';
 
 class RootScreen extends StatefulWidget {
   const RootScreen({super.key});
@@ -19,14 +20,14 @@ class _RootScreenState extends State<RootScreen> {
   final List<Widget> screens = [
     const HomeScreen(),
     const SearchScreen(),
-    const Center(child: Text("Termini")),
+    const OrdersScreen(),
     const ProfileScreen(),
   ];
 
   @override
   void initState() {
-    controller = PageController(initialPage: currentScreen);
     super.initState();
+    controller = PageController(initialPage: currentScreen);
   }
 
   @override
