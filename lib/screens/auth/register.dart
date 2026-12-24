@@ -1,7 +1,10 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import 'package:fiziocare/consts/app_colors.dart';
 import 'package:fiziocare/consts/validator.dart';
+import 'package:fiziocare/providers/user_provider.dart';
 import 'package:fiziocare/widgets/title_text.dart';
 import 'package:fiziocare/widgets/subtitle_text.dart';
 
@@ -13,6 +16,8 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  final _formKey = GlobalKey<FormState>();
+
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
@@ -31,12 +36,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  void _registrujSe() {
+    if (!_formKey.currentState!.validate()) return;
+
+    context.read<UserProvider>().setUser(
+      userId: DateTime.now().microsecondsSinceEpoch.toString(),
+      name: nameController.text.trim(),
+      email: emailController.text.trim(),
+      role: 'patient',
+      token: 'demo-token',
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Registracija je uspješna!'),
+        backgroundColor: AppColors.lightPrimary,
+      ),
+    );
+
+    Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const TitlesTextWidget(
-          label: "Registracija",
+          label: 'Registracija',
           fontSize: 22,
         ),
       ),
@@ -44,6 +70,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Form(
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -61,7 +88,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const Center(
                   child: TitlesTextWidget(
-                    label: "Kreirajte svoj nalog",
+                    label: 'Kreirajte svoj nalog',
                     fontSize: 23,
                   ),
                 ),
@@ -69,7 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 30),
 
                 const TitlesTextWidget(
-                  label: "Ime i prezime",
+                  label: 'Ime i prezime',
                   fontSize: 15,
                 ),
 
@@ -79,7 +106,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: nameController,
                   validator: MyValidators.displayNamevalidator,
                   decoration: const InputDecoration(
-                    hintText: "Unesite ime i prezime",
+                    hintText: 'Unesite ime i prezime',
                     prefixIcon: Icon(Icons.person_outline),
                   ),
                 ),
@@ -87,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 18),
 
                 const TitlesTextWidget(
-                  label: "E-mail adresa",
+                  label: 'E-mail adresa',
                   fontSize: 15,
                 ),
 
@@ -98,7 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   keyboardType: TextInputType.emailAddress,
                   validator: MyValidators.emailValidator,
                   decoration: const InputDecoration(
-                    hintText: "Unesite e-mail adresu",
+                    hintText: 'Unesite e-mail adresu',
                     prefixIcon: Icon(Icons.email_outlined),
                   ),
                 ),
@@ -106,7 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 18),
 
                 const TitlesTextWidget(
-                  label: "Lozinka",
+                  label: 'Lozinka',
                   fontSize: 15,
                 ),
 
@@ -117,7 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   obscureText: hidePassword,
                   validator: MyValidators.passwordValidator,
                   decoration: InputDecoration(
-                    hintText: "Kreirajte lozinku",
+                    hintText: 'Kreirajte lozinku',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       onPressed: () {
@@ -137,7 +164,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 18),
 
                 const TitlesTextWidget(
-                  label: "Ponovite lozinku",
+                  label: 'Ponovite lozinku',
                   fontSize: 15,
                 ),
 
@@ -153,7 +180,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     );
                   },
                   decoration: InputDecoration(
-                    hintText: "Ponovite lozinku",
+                    hintText: 'Ponovite lozinku',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
                       onPressed: () {
@@ -176,7 +203,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   width: double.infinity,
                   height: 52,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: _registrujSe,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.lightPrimary,
                       foregroundColor: Colors.white,
@@ -186,7 +213,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                     child: const Text(
-                      "Registruj se",
+                      'Registruj se',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -199,7 +226,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 const Center(
                   child: SubtitleTextWidget(
-                    label: "Registracijom kreirate svoj FizioCare nalog.",
+                    label: 'Registracijom kreirate svoj FizioCare nalog.',
                     fontSize: 13,
                   ),
                 ),

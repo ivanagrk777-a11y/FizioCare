@@ -9,6 +9,7 @@ import 'package:fiziocare/widgets/subtitle_text.dart';
 import 'package:fiziocare/providers/wishlist_provider.dart';
 import 'package:fiziocare/providers/viewed_recently_provider.dart';
 import 'package:fiziocare/providers/reviews_provider.dart';
+import 'package:fiziocare/providers/user_provider.dart';
 
 import 'package:fiziocare/screens/inner_screen/orders/booking_screen.dart';
 
@@ -41,12 +42,26 @@ class _ProductDetailsState extends State<ProductDetails> {
     });
   }
 
+  void _provjeriPrijavu(BuildContext context) {
+    final user = context.read<UserProvider>();
+
+    if (!user.isLoggedIn || user.role != 'patient') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Prijavite se kao pacijent kako biste koristili ovu opciju.',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const TitlesTextWidget(
-          label: "Detalji tretmana",
+          label: 'Detalji tretmana',
           fontSize: 21,
         ),
         actions: [
@@ -60,6 +75,13 @@ class _ProductDetailsState extends State<ProductDetails> {
                 child: InkWell(
                   borderRadius: BorderRadius.circular(30),
                   onTap: () {
+                    final user = context.read<UserProvider>();
+
+                    if (!user.isLoggedIn || user.role != 'patient') {
+                      _provjeriPrijavu(context);
+                      return;
+                    }
+
                     wishlistProvider.toggleFavorite(
                       title: widget.title,
                       image: widget.image,
@@ -69,8 +91,8 @@ class _ProductDetailsState extends State<ProductDetails> {
                       SnackBar(
                         content: Text(
                           isFavorite
-                              ? "Uklonjeno iz omiljenih tretmana"
-                              : "Dodano u omiljene tretmane",
+                              ? 'Uklonjeno iz omiljenih tretmana'
+                              : 'Dodano u omiljene tretmane',
                         ),
                       ),
                     );
@@ -121,35 +143,27 @@ class _ProductDetailsState extends State<ProductDetails> {
                 },
               ),
             ),
-
             const SizedBox(height: 24),
-
             TitlesTextWidget(
               label: widget.title,
               fontSize: 24,
             ),
-
             const SizedBox(height: 18),
-
             const SubtitleTextWidget(
-              label: "O tretmanu",
+              label: 'O tretmanu',
               fontSize: 18,
             ),
-
             const SizedBox(height: 10),
-
             const Text(
-              "Detaljnije informacije o tretmanu "
-              "biće dostupne nakon povezivanja sa bazom podataka.",
+              'Detaljnije informacije o tretmanu '
+              'biće dostupne nakon povezivanja sa bazom podataka.',
               style: TextStyle(
                 fontSize: 15,
                 height: 1.5,
                 color: AppColors.lightTextColor,
               ),
             ),
-
             const SizedBox(height: 25),
-
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -165,7 +179,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 },
                 icon: const Icon(Icons.calendar_month_outlined),
                 label: const Text(
-                  "Zakaži termin",
+                  'Zakaži termin',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -181,9 +195,7 @@ class _ProductDetailsState extends State<ProductDetails> {
                 ),
               ),
             ),
-
             const SizedBox(height: 35),
-
             ReviewsSection(tretman: widget.title),
           ],
         ),
@@ -201,7 +213,21 @@ class ReviewsSection extends StatelessWidget {
   });
 
   void _otvoriFormu(BuildContext context) {
+    final user = context.read<UserProvider>();
+
+    if (!user.isLoggedIn || user.role != 'patient') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Samo prijavljeni pacijenti mogu ostaviti recenziju.',
+          ),
+        ),
+      );
+      return;
+    }
+
     final reviewsProvider = context.read<ReviewsProvider>();
+    final imeKorisnika = user.name ?? 'Pacijent';
 
     showDialog(
       context: context,
@@ -210,7 +236,7 @@ class ReviewsSection extends StatelessWidget {
           onSubmit: (ocjena, komentar) {
             reviewsProvider.addRecenzija(
               tretman: tretman,
-              korisnik: "Korisnik",
+              korisnik: imeKorisnika,
               ocjena: ocjena,
               komentar: komentar,
             );
@@ -231,12 +257,10 @@ class ReviewsSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const TitlesTextWidget(
-              label: "Recenzije i ocjene",
+              label: 'Recenzije i ocjene',
               fontSize: 21,
             ),
-
             const SizedBox(height: 12),
-
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
@@ -254,8 +278,8 @@ class ReviewsSection extends StatelessWidget {
                   const SizedBox(width: 10),
                   Text(
                     prosjek == 0
-                        ? "Još nema ocjena"
-                        : "${prosjek.toStringAsFixed(1)} / 5",
+                        ? 'Još nema ocjena'
+                        : '${prosjek.toStringAsFixed(1)} / 5',
                     style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.bold,
@@ -264,7 +288,7 @@ class ReviewsSection extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    "${recenzije.length} recenzija",
+                    '${recenzije.length} recenzija',
                     style: const TextStyle(
                       color: AppColors.lightTextColor,
                     ),
@@ -272,15 +296,13 @@ class ReviewsSection extends StatelessWidget {
                 ],
               ),
             ),
-
             const SizedBox(height: 15),
-
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
                 onPressed: () => _otvoriFormu(context),
                 icon: const Icon(Icons.rate_review_outlined),
-                label: const Text("Ostavi recenziju"),
+                label: const Text('Ostavi recenziju'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.lightPrimary,
                   side: const BorderSide(
@@ -290,20 +312,17 @@ class ReviewsSection extends StatelessWidget {
                 ),
               ),
             ),
-
             const SizedBox(height: 20),
-
             if (recenzije.isEmpty)
               const Center(
                 child: Padding(
                   padding: EdgeInsets.all(15),
                   child: SubtitleTextWidget(
-                    label: "Još nema recenzija za ovaj tretman.",
+                    label: 'Još nema recenzija za ovaj tretman.',
                     fontSize: 14,
                   ),
                 ),
               ),
-
             ...recenzije.map((recenzija) {
               return Container(
                 width: double.infinity,
@@ -323,9 +342,7 @@ class ReviewsSection extends StatelessWidget {
                         color: AppColors.darkTextColor,
                       ),
                     ),
-
                     const SizedBox(height: 5),
-
                     Row(
                       children: List.generate(5, (index) {
                         return Icon(
@@ -337,9 +354,7 @@ class ReviewsSection extends StatelessWidget {
                         );
                       }),
                     ),
-
                     const SizedBox(height: 8),
-
                     Text(
                       recenzija['komentar'],
                       style: const TextStyle(
@@ -377,16 +392,14 @@ class _ReviewDialogState extends State<_ReviewDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Napiši recenziju"),
+      title: const Text('Napiši recenziju'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text("Ocijeni tretman:"),
-
+            const Text('Ocijeni tretman:'),
             const SizedBox(height: 10),
-
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(5, (index) {
@@ -406,16 +419,14 @@ class _ReviewDialogState extends State<_ReviewDialog> {
                 );
               }),
             ),
-
             const SizedBox(height: 15),
-
             TextField(
               maxLines: 4,
               onChanged: (value) {
                 komentar = value;
               },
               decoration: InputDecoration(
-                hintText: "Napiši svoje iskustvo...",
+                hintText: 'Napiši svoje iskustvo...',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -429,9 +440,8 @@ class _ReviewDialogState extends State<_ReviewDialog> {
           onPressed: () {
             Navigator.pop(context);
           },
-          child: const Text("Odustani"),
+          child: const Text('Odustani'),
         ),
-
         ElevatedButton(
           onPressed: () {
             final tekst = komentar.trim();
@@ -439,21 +449,20 @@ class _ReviewDialogState extends State<_ReviewDialog> {
             if (tekst.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text("Unesi komentar."),
+                  content: Text('Unesi komentar.'),
                 ),
               );
               return;
             }
 
             widget.onSubmit(ocjena, tekst);
-
             Navigator.pop(context);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.lightPrimary,
             foregroundColor: Colors.white,
           ),
-          child: const Text("Objavi"),
+          child: const Text('Objavi'),
         ),
       ],
     );

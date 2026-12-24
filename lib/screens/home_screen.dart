@@ -9,6 +9,12 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tamnaTema =
+        Theme.of(context).brightness == Brightness.dark;
+
+    final bojaKartice = Theme.of(context).cardColor;
+    final bojaTeksta = Theme.of(context).colorScheme.onSurface;
+
     return Scaffold(
       appBar: AppBar(
         title: const TitlesTextWidget(
@@ -64,11 +70,11 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 10),
 
-            const SubtitleTextWidget(
+            SubtitleTextWidget(
               label:
                   "Pronađite tretmane i stručnu podršku za oporavak, pokretljivost i bolje osjećanje.",
               fontSize: 15,
-              color: Colors.grey,
+              color: tamnaTema ? Colors.white70 : Colors.grey,
             ),
 
             const SizedBox(height: 25),
@@ -77,17 +83,17 @@ class HomeScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppColors.lightCardColor,
+                color: bojaKartice,
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.health_and_safety_outlined,
                     color: AppColors.lightPrimary,
                     size: 38,
                   ),
-                  SizedBox(width: 15),
+                  const SizedBox(width: 15),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,11 +101,15 @@ class HomeScreen extends StatelessWidget {
                         TitlesTextWidget(
                           label: "Briga o vašem zdravlju",
                           fontSize: 17,
+                          color: bojaTeksta,
                         ),
-                        SizedBox(height: 5),
+                        const SizedBox(height: 5),
                         SubtitleTextWidget(
                           label: "Individualan pristup svakom korisniku.",
                           fontSize: 13,
+                          color: tamnaTema
+                              ? Colors.white70
+                              : AppColors.lightTextColor,
                         ),
                       ],
                     ),

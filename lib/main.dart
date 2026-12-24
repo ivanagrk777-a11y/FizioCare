@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +10,7 @@ import 'package:fiziocare/providers/user_provider.dart';
 import 'package:fiziocare/providers/viewed_recently_provider.dart';
 import 'package:fiziocare/providers/wishlist_provider.dart';
 import 'package:fiziocare/providers/reviews_provider.dart';
+import 'package:fiziocare/providers/theme_provider.dart';
 
 void main() {
   runApp(const MyApp());
@@ -29,12 +29,21 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (context) => OrderProvider()),
         ChangeNotifierProvider(create: (context) => UserProvider()),
         ChangeNotifierProvider(create: (context) => ReviewsProvider()),
+        ChangeNotifierProvider(create: (context) => ThemeProvider()),
       ],
-      child: MaterialApp(
-        title: 'FizioCare',
-        debugShowCheckedModeBanner: false,
-        theme: Styles.themeData(context: context),
-        home: const RootScreen(),
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, child) {
+          return MaterialApp(
+            title: 'FizioCare',
+            debugShowCheckedModeBanner: false,
+            theme: Styles.lightTheme,
+            darkTheme: Styles.darkTheme,
+            themeMode: themeProvider.isDarkMode
+                ? ThemeMode.dark
+                : ThemeMode.light,
+            home: const RootScreen(),
+          );
+        },
       ),
     );
   }

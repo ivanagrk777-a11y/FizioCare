@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:fiziocare/consts/app_colors.dart';
-import 'package:fiziocare/providers/order_provider.dart';
+import 'package:fiziocare/providers/user_provider.dart';
+import 'package:fiziocare/screens/inner_screen/orders/payment_screen.dart';
 import 'package:fiziocare/widgets/title_text.dart';
 import 'package:fiziocare/widgets/subtitle_text.dart';
 
@@ -61,38 +62,48 @@ class _BookingScreenState extends State<BookingScreen> {
     }
   }
 
-  void _zakaziTermin() {
+  void _nastaviNaPlacanje() {
+    final user = context.read<UserProvider>();
+
+    if (!user.isLoggedIn || user.role != 'patient') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Za zakazivanje termina morate se prijaviti kao pacijent.',
+          ),
+        ),
+      );
+      return;
+    }
+
     if (_izabraniDatum == null || _izabranoVrijeme == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Izaberite datum i vrijeme termina."),
+          content: Text('Izaberite datum i vrijeme termina.'),
         ),
       );
       return;
     }
 
     final datum =
-        "${_izabraniDatum!.day.toString().padLeft(2, '0')}."
-        "${_izabraniDatum!.month.toString().padLeft(2, '0')}."
-        "${_izabraniDatum!.year}.";
+        '${_izabraniDatum!.day.toString().padLeft(2, '0')}.'
+        '${_izabraniDatum!.month.toString().padLeft(2, '0')}.'
+        '${_izabraniDatum!.year}.';
 
     final vrijeme =
-        "${_izabranoVrijeme!.hour.toString().padLeft(2, '0')}:"
-        "${_izabranoVrijeme!.minute.toString().padLeft(2, '0')}";
+        '${_izabranoVrijeme!.hour.toString().padLeft(2, '0')}:'
+        '${_izabranoVrijeme!.minute.toString().padLeft(2, '0')}';
 
-    context.read<OrderProvider>().addTermin(
-      tretman: widget.tretman,
-      datum: datum,
-      vrijeme: vrijeme,
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Termin je uspješno dodat."),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PaymentScreen(
+          tretman: widget.tretman,
+          datum: datum,
+          vrijeme: vrijeme,
+        ),
       ),
     );
-
-    Navigator.pop(context);
   }
 
   @override
@@ -100,7 +111,7 @@ class _BookingScreenState extends State<BookingScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const TitlesTextWidget(
-          label: "Zakazivanje termina",
+          label: 'Zakazivanje termina',
           fontSize: 21,
         ),
       ),
@@ -112,7 +123,7 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 15),
 
             const SubtitleTextWidget(
-              label: "Izabrani tretman",
+              label: 'Izabrani tretman',
               fontSize: 16,
             ),
 
@@ -138,7 +149,7 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 30),
 
             const SubtitleTextWidget(
-              label: "Izaberite datum",
+              label: 'Izaberite datum',
               fontSize: 16,
             ),
 
@@ -151,10 +162,10 @@ class _BookingScreenState extends State<BookingScreen> {
                 icon: const Icon(Icons.calendar_month_outlined),
                 label: Text(
                   _izabraniDatum == null
-                      ? "Odaberite datum"
-                      : "${_izabraniDatum!.day.toString().padLeft(2, '0')}."
-                        "${_izabraniDatum!.month.toString().padLeft(2, '0')}."
-                        "${_izabraniDatum!.year}.",
+                      ? 'Odaberite datum'
+                      : '${_izabraniDatum!.day.toString().padLeft(2, '0')}.'
+                        '${_izabraniDatum!.month.toString().padLeft(2, '0')}.'
+                        '${_izabraniDatum!.year}.',
                 ),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.lightPrimary,
@@ -172,7 +183,7 @@ class _BookingScreenState extends State<BookingScreen> {
             const SizedBox(height: 25),
 
             const SubtitleTextWidget(
-              label: "Izaberite vrijeme",
+              label: 'Izaberite vrijeme',
               fontSize: 16,
             ),
 
@@ -185,7 +196,7 @@ class _BookingScreenState extends State<BookingScreen> {
                 icon: const Icon(Icons.access_time),
                 label: Text(
                   _izabranoVrijeme == null
-                      ? "Odaberite vrijeme"
+                      ? 'Odaberite vrijeme'
                       : _izabranoVrijeme!.format(context),
                 ),
                 style: OutlinedButton.styleFrom(
@@ -206,7 +217,7 @@ class _BookingScreenState extends State<BookingScreen> {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _zakaziTermin,
+                onPressed: _nastaviNaPlacanje,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.lightPrimary,
                   foregroundColor: Colors.white,
@@ -216,7 +227,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   ),
                 ),
                 child: const Text(
-                  "Potvrdi zakazivanje",
+                  'Nastavi na plaćanje',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
